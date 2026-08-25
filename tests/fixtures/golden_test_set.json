@@ -1,0 +1,52 @@
+{
+  "description": "Golden test set for RAG-MCP-SERVER evaluation. Ground truth is expressed with expected_keywords (survives re-chunking, so the same file can be reused for chunk_size experiments) and optional expected_chunk_ids (exact, but breaks whenever the corpus is re-chunked). A chunk counts as relevant when ANY channel matches. 'tags' marks the query type so Dense vs BM25 strengths can be compared per bucket: term = exact terminology (BM25 favoured), paraphrase = colloquial rewording (Dense favoured), mixed = both. reference_answer feeds the LLM-as-Judge metrics.",
+  "version": "1.1",
+  "corpus": "this project's own documentation (README + config comments); replace with your own corpus before measuring anything meaningful",
+  "test_cases": [
+    {
+      "query": "What is Modular RAG?",
+      "tags": ["term"],
+      "expected_chunk_ids": [],
+      "expected_sources": [],
+      "expected_keywords": ["Modular RAG"],
+      "keyword_match": "all",
+      "reference_answer": "Modular RAG is a Retrieval-Augmented Generation system built with modular, pluggable components that can be configured and swapped independently."
+    },
+    {
+      "query": "How to configure Azure OpenAI?",
+      "tags": ["term"],
+      "expected_chunk_ids": [],
+      "expected_sources": [],
+      "expected_keywords": ["azure"],
+      "keyword_match": "all",
+      "reference_answer": "Configure Azure OpenAI by setting the provider to 'azure' in settings.yaml, along with the deployment_name, azure_endpoint, api_version, and api_key fields."
+    },
+    {
+      "query": "What is hybrid search and how does it work?",
+      "tags": ["mixed"],
+      "expected_chunk_ids": [],
+      "expected_sources": [],
+      "expected_keywords": ["BM25", "RRF"],
+      "keyword_match": "any",
+      "reference_answer": "Hybrid search combines dense retrieval (semantic embeddings) and sparse retrieval (BM25 keyword matching), then fuses results using Reciprocal Rank Fusion (RRF) for better recall."
+    },
+    {
+      "query": "Explain the chunking strategy",
+      "tags": ["paraphrase"],
+      "expected_chunk_ids": [],
+      "expected_sources": [],
+      "expected_keywords": ["chunk"],
+      "keyword_match": "all",
+      "reference_answer": "Documents are split into chunks using configurable strategies (recursive, semantic, or fixed-length). Chunks are then refined and enriched with metadata before storage."
+    },
+    {
+      "query": "What evaluation metrics are supported?",
+      "tags": ["term"],
+      "expected_chunk_ids": [],
+      "expected_sources": [],
+      "expected_keywords": ["hit_rate", "mrr", "faithfulness"],
+      "keyword_match": "any",
+      "reference_answer": "The system supports hit_rate, MRR (custom metrics), and Ragas LLM-as-Judge metrics including faithfulness, answer_relevancy, and context_precision."
+    }
+  ]
+}

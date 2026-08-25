@@ -1,0 +1,93 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "RAG-MCP-SERVER"
+version = "0.1.0"
+description = "A pluggable, fully-traceable modular RAG service exposing hybrid retrieval (BM25 + Dense + RRF + Rerank) over the Model Context Protocol"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Mily-Lv", email = "Mily-Lv@users.noreply.github.com" }
+]
+keywords = ["mcp", "rag", "retrieval", "llm", "knowledge-base", "hybrid-search", "observability"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+# 依赖上界都是踩坑后加的，放宽前先确认已适配：
+#   - mcp 2.x 重命名了 isError / inputSchema / mimeType 并移除 Server.list_tools()，
+#     升级前需先移植整个 mcp_server 包。
+#   - ragas 硬导入 langchain_community.chat_models.vertexai，而 0.4 已移除它。
+dependencies = [
+    "pyyaml>=6.0,<7.0",
+    "langchain-text-splitters>=0.3.0,<2.0",
+    # Required by ragas; langchain-community 0.4 移除了 chat_models.vertexai。
+    "langchain-community>=0.3.0,<0.4",
+    "chromadb>=0.4.0,<2.0",
+    "mcp>=1.0.0,<2.0",
+    "jieba>=0.42,<0.43",
+    "markitdown[pdf,docx]>=0.1.0,<0.2",
+    # PDF 图片抽取必需；缺失时 loader 会静默丢弃所有图片。
+    "pymupdf>=1.24,<2.0",
+    "streamlit>=1.30.0,<2.0",
+    "ragas>=0.4.0,<0.5",
+    "datasets>=2.0.0,<6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0,<10.0",
+    "pytest-cov>=4.0,<8.0",
+    "pytest-asyncio>=0.21,<2.0",
+    "pytest-mock>=3.14,<4.0",
+    "ruff>=0.1.0,<1.0",
+    "mypy>=1.0,<2.0",
+    "openai>=1.0,<3.0",
+]
+
+[project.scripts]
+mcp-server = "main:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+markers = [
+    "unit: Unit tests (fast, no external dependencies)",
+    "integration: Integration tests (may require external services)",
+    "e2e: End-to-end tests (full system tests)",
+    "llm: marks tests that require real LLM API calls (deselect with '-m \"not llm\"')",
+    "slow: Slow tests that should be run less frequently",
+]
+addopts = "-v --tb=short"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# CLI 入口需要先改 sys.path 和 Windows 控制台编码再导入 src/，因此导入不在文件顶部。
+"scripts/*.py" = ["E402"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]

@@ -1,0 +1,153 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+# Only the top-level lib/ build artifact — do NOT swallow nested source dirs
+# such as src/libs/ or any project directory that happens to be named lib.
+/lib/
+/lib64/
+parts/
+sdist/
+var/
+wheels/
+# Sphinx/MkDocs build output only — must not swallow the project's own docs
+# under doc/ or docs/.
+docs/_build/
+doc/_build/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Translations
+*.mo
+*.pot
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# QA Test credentials and config backups
+config/test_credentials.yaml
+config/settings.yaml.qa_backup
+config/settings.yaml.bak
+
+# Live configuration holds real API keys — commit config/settings.yaml.example
+# instead and let each developer copy it locally.
+config/settings.yaml
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Ruff
+.ruff_cache/
+
+# Project-specific
+data/
+cache/
+logs/
+# Recreated by tests that use ./test_data/chroma as a persist_directory
+test_data/
+*.log
+traces.jsonl
+
+
+# Secrets
+.env.local
+.env.*.local
+.env.*
+!.env.example
+secrets.yaml
+*.pem
+*.key
+*.p12
+credentials.json
+service_account*.json
+
+# Local databases / indexes that may leak ingested content
+*.sqlite3
+*.sqlite
+*.db
+
+# OS / editor cruft
+.DS_Store
+.AppleDouble
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# AI assistant / agent local state
+.pi/
+.claude/
+.kiro/
+.cursor/
+.aider*
+
+# Personal files that must never end up in a public repo
+*.docx
+*.doc
+简历*
+resume*
+nonexistent_traces.jsonl/
+
+# WSL/Windows Zone Identifier files
+*:Zone.Identifier
+*.lnk

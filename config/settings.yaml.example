@@ -1,0 +1,131 @@
+# RAG-MCP-SERVER — configuration template
+#
+# Copy this file to config/settings.yaml and fill in your own credentials:
+#     cp config/settings.yaml.example config/settings.yaml
+#
+# config/settings.yaml is git-ignored on purpose: it holds live API keys.
+# Never commit it.
+
+# =============================================================================
+# LLM Configuration
+# =============================================================================
+# provider: openai | azure | deepseek | kimi | ollama
+# Any OpenAI-compatible endpoint works through provider "openai" + base_url.
+llm:
+  provider: "openai"
+  model: "<your-chat-model>"
+  api_key: "<your-api-key>"
+  base_url: "https://api.openai.com/v1"
+  temperature: 0.0
+  max_tokens: 4096
+
+# =============================================================================
+# Embedding Configuration
+# =============================================================================
+# provider: openai | azure | siliconflow | bge | ollama
+# dimensions must match the model, and must not change after the first ingest —
+# an existing Chroma collection is bound to its vector width.
+embedding:
+  provider: "siliconflow"
+  model: "BAAI/bge-m3"
+  dimensions: 1024
+  api_key: "<your-api-key>"
+  base_url: "https://api.siliconflow.cn/v1"
+
+# =============================================================================
+# Vision LLM Configuration
+# =============================================================================
+# Used to caption images extracted from PDFs. Set enabled: false to skip
+# captioning entirely (images are still stored and cited).
+vision_llm:
+  enabled: false
+  provider: "openai"
+  model: "<your-vision-model>"
+  api_key: "<your-api-key>"
+  base_url: "https://api.openai.com/v1"
+  max_image_size: 2048
+
+# =============================================================================
+# Vector Store Configuration
+# =============================================================================
+vector_store:
+  provider: "chroma"
+  persist_directory: "./data/db/chroma"
+  collection_name: "default"
+
+# =============================================================================
+# Retrieval Configuration
+# =============================================================================
+retrieval:
+  dense_top_k: 20
+  sparse_top_k: 20
+  fusion_top_k: 10
+  rrf_k: 60
+  # Retrieval route toggles (both true = hybrid). Used for A/B baselines:
+  #   dense only  -> enable_sparse: false
+  #   sparse only -> enable_dense: false
+  enable_dense: true
+  enable_sparse: true
+
+# =============================================================================
+# Rerank Configuration
+# =============================================================================
+# provider: "llm"           -> reranks via the LLM configured above using
+#                              config/prompts/rerank.txt.  No extra dependency,
+#                              works out of the box.  `model` below is ignored.
+# provider: "cross_encoder" -> local BGE cross-encoder (the `model` field is a
+#                              HuggingFace id).  Requires an extra install:
+#                              pip install sentence-transformers
+# On backend failure the pipeline falls back to the RRF fusion order rather
+# than erroring out (see CoreReranker.fallback_on_error).
+rerank:
+  enabled: true
+  provider: "llm"
+  model: "BAAI/bge-reranker-v2-m3"
+  top_k: 5
+
+# =============================================================================
+# Evaluation Configuration
+# =============================================================================
+# NOTE: when `enabled` is false the factory returns NoneEvaluator and the report
+# prints "(no metrics computed)" without any error.
+#
+# provider: "custom"    -> retrieval metrics only (hit_rate / mrr)
+# provider: "ragas"     -> generation metrics only (faithfulness /
+#                          answer_relevancy / context_precision)
+# provider: "composite" -> both, built from the `backends` list below.  Each
+#                          backend picks the metrics it owns out of `metrics`,
+#                          so the two families can share one list.
+evaluation:
+  enabled: true
+  provider: "composite"
+  backends:
+    - "custom"
+    - "ragas"
+  metrics:
+    - "hit_rate"
+    - "mrr"
+    - "faithfulness"
+    - "context_precision"
+
+# =============================================================================
+# Observability Configuration
+# =============================================================================
+observability:
+  log_level: "INFO"
+  trace_enabled: true
+  trace_file: "./logs/traces.jsonl"
+  structured_logging: true
+
+# =============================================================================
+# Ingestion Configuration
+# =============================================================================
+ingestion:
+  chunk_size: 512
+  chunk_overlap: 100
+  splitter: "recursive"
+  batch_size: 100
+  chunk_refiner:
+    use_llm: true
+  metadata_enricher:
+    use_llm: false
